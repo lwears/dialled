@@ -46,7 +46,7 @@ export function Sheet({
               ✕
             </button>
           </header>
-          {children}
+          <div className="sheet__content">{children}</div>
         </div>
       ) : null}
     </dialog>
