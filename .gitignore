@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 
 dev-dist
+
+# Personal data exported from the app
+dialled-backup-*.json

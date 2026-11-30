@@ -1,9 +1,11 @@
 import { DEFAULT_GRIND_STEP, GRIND_MAX, GRIND_MIN } from './constants'
+import { formatDate, formatNumber } from './format'
 import { formatRatio, ratioOf, roundTo } from './ratio'
 import type { Bean, RoastLevel, Shot, Taste } from './schemas'
 
 export type SuggestionKind =
   | 'noChange'
+  | 'returnToBest'
   | 'checkPuckPrep'
   | 'decreaseDose'
   | 'increaseYield'
@@ -103,6 +105,16 @@ function gotWorse(previous: Shot, current: Shot): boolean {
   return TASTE_PENALTY[current.taste] > TASTE_PENALTY[previous.taste]
 }
 
+function lastBalancedShot(earlier: ReadonlyArray<Shot>): Shot | undefined {
+  const index = earlier.findIndex((candidate) => candidate.taste === 'balanced')
+  if (index === -1) {
+    return undefined
+  }
+  const best = earlier[index]
+  const retriedSince = earlier.slice(0, index).some((later) => changedVariables(best, later).length === 0)
+  return retriedSince ? undefined : best
+}
+
 function joinList(items: ReadonlyArray<string>): string {
   return items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`
 }
@@ -135,7 +147,8 @@ function buildWarnings(shot: Shot, previous: Shot | undefined, bean: Bean): Arra
 
 type Decision = Omit<Suggestion, 'warnings'>
 
-function decide(shot: Shot, previous: Shot | undefined, bean: Bean, grindStep: number): Decision {
+function decide(shot: Shot, earlier: ReadonlyArray<Shot>, bean: Bean, grindStep: number): Decision {
+  const previous = earlier.at(0)
   const current: NextShot = {
     doseInG: shot.doseInG,
     grindSetting: shot.grindSetting,
@@ -208,10 +221,27 @@ function decide(shot: Shot, previous: Shot | undefined, bean: Bean, grindStep: n
     return finer(`At ${time}s the shot ran fast (aim for ${TARGET_TIME}). Grind finer to slow it down.`)
   }
 
+  const best = lastBalancedShot(earlier)
+  const changedFromBest = best ? changedVariables(best, shot) : []
+  if (best && changedFromBest.length) {
+    return {
+      headline: 'Go back to your balanced recipe',
+      kind: 'returnToBest',
+      next: { doseInG: best.doseInG, grindSetting: best.grindSetting, yieldOutG: best.yieldOutG },
+      reason: `${formatNumber(best.doseInG)}g in, ${formatNumber(best.yieldOutG)}g out at grind ${best.grindSetting} tasted balanced on ${formatDate(best.createdAt)} (${Math.round(best.timeSec)}s). You've changed the ${joinList(changedFromBest.map((variable) => VARIABLE_LABELS[variable]))} since then and it hasn't been as good, so go back to that recipe first.`,
+    }
+  }
+
   if (previous && shot.grindSetting < previous.grindSetting && gotWorse(previous, shot)) {
     return coarser(
       `It tasted worse after you ground finer (${previous.grindSetting} → ${shot.grindSetting}), so you've probably passed the sweet spot. Go back one step coarser.`,
       'Go one step coarser',
+    )
+  }
+
+  if ((shot.taste === 'sour' || shot.taste === 'slightlySour') && time > TIME.acceptableMax) {
+    return coarser(
+      `Sour even though it ran ${time}s. A slow shot that still tastes sour usually means the water is flowing unevenly, so a longer pull won't fix it. Go one step coarser and take care with WDT and a level tamp.`,
     )
   }
 
@@ -295,7 +325,7 @@ function decide(shot: Shot, previous: Shot | undefined, bean: Bean, grindStep: n
   }
 
   if (ratio > 2.2) {
-    const { next, ratioText } = withYield(Math.max(shot.yieldOutG - yieldStep, shot.doseInG * 2))
+    const { next, ratioText } = withYield(Math.max(shot.yieldOutG - smallYieldStep, shot.doseInG * 2))
     return {
       headline: `Pull a shorter shot: ${next.yieldOutG}g out`,
       kind: 'decreaseYield',
@@ -315,9 +345,9 @@ export function suggestNextStep(
   bean: Bean,
   options: SuggestOptions = { grindStep: DEFAULT_GRIND_STEP },
 ): Suggestion {
-  const previous = previousShotsForBean(shot, history).at(0)
+  const earlier = previousShotsForBean(shot, history)
   return {
-    ...decide(shot, previous, bean, options.grindStep),
-    warnings: buildWarnings(shot, previous, bean),
+    ...decide(shot, earlier, bean, options.grindStep),
+    warnings: buildWarnings(shot, earlier.at(0), bean),
   }
 }

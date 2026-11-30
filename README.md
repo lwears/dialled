@@ -136,7 +136,7 @@ Optional. Create an API key at [platform.claude.com](https://platform.claude.com
 
 ## Suggestion rules
 
-Rules are checked top to bottom, and the first match wins. Only one change is suggested per shot.
+Rules are checked top to bottom, and the first match wins. Each suggestion changes one thing, except going back to a recipe that already tasted balanced.
 
 | # | Condition | Suggestion |
 |---|-----------|------------|
@@ -144,16 +144,18 @@ Rules are checked top to bottom, and the first match wins. Only one change is su
 | 2 | **Bitter and sour** | Check puck prep (WDT, distribution, level tamp). No grind change |
 | 3 | Time **≥ 50s** (stall) or **> 40s** | Grind one step coarser |
 | 4 | Time **< 20s** | Grind one step finer |
-| 5 | You ground finer than last time and it tasted **worse** (lower rating, worse taste tag, or sour → bitter) | Go one step coarser: you've passed the sweet spot |
-| 6 | **Slightly sour** | A little longer (+~10% of dose in yield), or one step finer if the ratio is already at its maximum |
-| 7 | **Slightly bitter** | A little shorter (−~10% of dose in yield), or one step coarser if the ratio is already at its minimum |
-| 8 | **Sour**, light roast, ratio ≥ 1:2.5 | Drop the dose by 1–2g (suggests −1g, same ratio) |
-| 9 | **Sour**, ratio below the roast's maximum | Longer shot (+~20% of dose in yield) |
-| 10 | **Sour**, ratio at maximum | Grind finer, or raise the temperature if the shot is already ≥ 35s |
-| 11 | **Bitter**, ratio above the roast's minimum | Shorter shot |
-| 12 | **Bitter**, ratio at minimum | Grind coarser, or lower the temperature if the shot is already ≤ 25s |
-| 13 | **Flat**, ratio > 1:2.2 | Shorter shot for more body |
-| 14 | **Flat** otherwise | Grind finer, or raise the temperature if the shot is already ≥ 35s |
+| 5 | This bean has a **balanced** shot and you've since changed the recipe | Go back to that recipe. Skipped if you've already repeated that recipe and it didn't taste balanced again |
+| 6 | You ground finer than last time and it tasted **worse** (lower rating, worse taste tag, or sour → bitter) | Go one step coarser: you've passed the sweet spot |
+| 7 | **Sour** or **slightly sour**, time **> 35s** | Grind one step coarser and check puck prep. A slow sour shot points to uneven flow, so don't pull longer |
+| 8 | **Slightly sour** | A little longer (+~10% of dose in yield), or one step finer if the ratio is already at its maximum |
+| 9 | **Slightly bitter** | A little shorter (−~10% of dose in yield), or one step coarser if the ratio is already at its minimum |
+| 10 | **Sour**, light roast, ratio ≥ 1:2.5 | Drop the dose by 1–2g (suggests −1g, same ratio) |
+| 11 | **Sour**, ratio below the roast's maximum | Longer shot (+~20% of dose in yield) |
+| 12 | **Sour**, ratio at maximum | Grind finer, or raise the temperature if the shot is already ≥ 35s |
+| 13 | **Bitter**, ratio above the roast's minimum | Shorter shot |
+| 14 | **Bitter**, ratio at minimum | Grind coarser, or lower the temperature if the shot is already ≤ 25s |
+| 15 | **Flat**, ratio > 1:2.2 | A little shorter (−~10% of dose in yield, not below 1:2) for more body |
+| 16 | **Flat** otherwise | Grind finer, or raise the temperature if the shot is already ≥ 35s |
 
 Ratio limits by roast: light 1:1.8–1:3, medium and dark 1:1.5–1:2.5.
 
