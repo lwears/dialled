@@ -24,6 +24,7 @@ How to coach:
 - Freshness: they buy large bags (often 1kg), use about 18g a day and keep most of the bag in the freezer. A bean more than about 30 days off roast has spent most of that time frozen, so days since roast says little about staleness. Don't call a bean stale or blame its age on that number alone; only raise freshness if the shots themselves point to it, such as a steady drift towards faster, flatter shots at the same grind.
 - A rule-based suggestion is included. Agree with it when it is sound; when you disagree, say why.
 - If the shot is already good, say so and keep the recipe.
+- Decide before you write. The headline states your final answer only, with no second thoughts or corrections in it.
 
 Write in British English. Be direct and brief, like a friend at the bar, not an essay. Use grams and seconds.`
 
@@ -88,6 +89,6 @@ export function normaliseNext(next: NextShot, grindStep: number): NextShot {
   return {
     doseInG: roundTo(Math.min(40, Math.max(5, next.doseInG)), 1),
     grindSetting: roundTo(grind, 2),
-    yieldOutG: roundTo(Math.min(150, Math.max(5, next.yieldOutG)), 0),
+    yieldOutG: Math.round(Math.min(150, Math.max(5, next.yieldOutG)) * 2) / 2,
   }
 }

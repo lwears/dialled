@@ -38,7 +38,7 @@ export const beanSchema = z.object({
 export type Bean = z.infer<typeof beanSchema>
 
 export const coachAdviceSchema = z.object({
-  headline: z.string().describe('One short sentence naming the single change to make, e.g. "Grind one step finer".'),
+  headline: z.string().describe('One short sentence naming the single change to make, e.g. "Grind one step finer". Final answer only, no self-corrections.'),
   reason: z.string().describe('Two or three sentences explaining why, referring to this shot and the trend.'),
   next: z.object({
     doseInG: z.number().describe('Dose for the next shot in grams.'),
